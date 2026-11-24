@@ -45,7 +45,7 @@ st.markdown(
 )
 
 TMDB_KEY = st.secrets.get("TMDB_API_KEY", "")
-GEMINI_KEY = st.secrets.get("GEMINI_API_KEY", "")
+
 
 # ==========================================
 # 2. INISIALISASI STRUKTUR DATA (SESSION STATE)
@@ -189,10 +189,10 @@ tab_homepage, tab_watchlist, tab_reviews = st.tabs([
 ])
 
 with tab_homepage:
-    render_tab_homepage(katalog_final, GEMINI_KEY)
+    render_tab_homepage(katalog_final)
 
 with tab_watchlist:
     render_tab_watchlist()
 
 with tab_reviews:
-    render_tab_review(katalog_final, GEMINI_KEY)
+    render_tab_review(katalog_final)
