@@ -114,7 +114,7 @@ with st.sidebar:
     st.text_input("Judul", placeholder="Cari judul film...")
     st.multiselect("Genre", options=["Animation", "Action", "Comedy", "Drama", "Science Fiction"], placeholder="Pilih genre...")
     st.slider("Durasi Film (menit)", 30, 240, (30, 240), step=5)
-    st.slider("Rating Rating (%)", 0, 100, 50, step=5)
+    st.slider("Minimal Rating (%)", 0, 100, 50, step=5)
     st.slider("Tahun Rilis", 1980, 2026, (1995, 2026))
     st.selectbox("Urutan", options=["Rating (Descending)", "Rating (Ascending)", "Release Year (Terbaru)"])
 
