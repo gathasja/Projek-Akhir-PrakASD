@@ -140,7 +140,7 @@ def render_tab_homepage(katalog_final: list):
 
     st.divider()
 
-    # 1. AREA AI MOOD & STORY MATCHER (PLACEHOLDER UI UNTUK TAHAP 3)
+    # 1. AREA AI & STORY MATCHER
     with st.container(border=True):
         st.markdown("#### ✨ Cari Film Berdasarkan Moodmu Hari Ini disini")
         col_in, col_go = st.columns([5, 1])
@@ -160,7 +160,7 @@ def render_tab_homepage(katalog_final: list):
     st.write("")
 
     # 2. AREA KATALOG FILM (TERFILTER & TERSORTIR DARI TMDB API)
-    st.subheader("Katalog Film (Terfilter & Tersortir)")
+    st.subheader("Beranda CineMatch")
 
     if st.session_state.get("tmdb_error"):
         st.error(f"⚠️ {st.session_state['tmdb_error']}")
