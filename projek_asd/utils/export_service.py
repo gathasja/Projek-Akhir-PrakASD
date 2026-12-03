@@ -48,7 +48,7 @@ def buat_grafik_durasi_bulanan(watchlist: list):
         x="Bulan",
         y="Rata-rata Durasi (menit)",
         markers=True,
-        title="Average Film Duration per Month (Line Chart)",
+        title="Rata-rata Durasi Film per Bulan",
     )
     fig.update_traces(line=dict(color="#4F6BED", width=3), marker=dict(size=9))
     fig.update_layout(
@@ -76,7 +76,7 @@ def buat_grafik_genre_pie(watchlist: list):
         df_genre,
         names="Genre",
         values="Jumlah Film",
-        title="Watched Genre Distribution (Pie Chart)",
+        title="Distribusi Genre Film di Watchlist",
     )
     fig.update_traces(textposition="inside", textinfo="percent+label")
     fig.update_layout(margin=dict(l=20, r=20, t=45, b=20))

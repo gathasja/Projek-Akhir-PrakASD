@@ -54,7 +54,7 @@ def render_tab_review(katalog_final: list):
                 nama_reviewer = st.text_input("Nama", placeholder="Masukkan nama kamu...")
                 rating_reviewer = st.slider("Rating (0-100)", min_value=0, max_value=100, value=80)
                 teks_review = st.text_area("Ulasan", placeholder="Tulis ulasan singkat atau detail mengenai film ini...")
-                kirim_review = st.form_submit_button("Send", type="primary")
+                kirim_review = st.form_submit_button("Kirim", type="primary")
 
                 if kirim_review:
                     if not teks_review.strip():
@@ -72,12 +72,12 @@ def render_tab_review(katalog_final: list):
 
         # CONTAINER OTHER REVIEWS
         with st.container(border=True):
-            st.markdown("#### 💬 Other Reviews")
+            st.markdown("#### 💬 Ulasan Lainnya")
             mid = film_aktif["id"]
             daftar_review = st.session_state.user_reviews.get(mid, [])
 
             if not daftar_review:
-                st.caption("Belum ada review untuk film ini. Jadilah yang pertama menulis ulasan di atas!")
+                st.caption("Belum ada ulasan untuk film ini. Jadilah yang pertama menulis ulasan di atas!")
             else:
                 for rev in reversed(daftar_review):
                     st.markdown(f"**{rev['nama']} - {rev['rating']}%**")

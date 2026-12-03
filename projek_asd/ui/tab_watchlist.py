@@ -51,16 +51,16 @@ def render_tab_watchlist():
     with m1:
         with st.container(border=True):
             st.metric(
-                "Total Saved & Watched",
-                f"{total_films} Films",
+                "Total tersimpan & ditonton",
+                f"{total_films} Film(s)",
                 delta=f"{len(watched)} Sudah Ditonton",
             )
     with m2:
         with st.container(border=True):
-            st.metric("Average Score Rating", f"{avg_rating:.1f}%")
+            st.metric("Rata-rata Skor Rating", f"{avg_rating:.1f}%")
     with m3:
         with st.container(border=True):
-            st.metric("Average Film Duration", f"{avg_duration} mins")
+            st.metric("Rata-rata Durasi Film", f"{avg_duration} menit")
 
     st.write("")
 
@@ -80,7 +80,7 @@ def render_tab_watchlist():
 
     bulan_default = datetime.now().strftime("%b %Y")
     with st.container(border=True):
-        st.subheader(f"My Watchlist ({len(wl)})")
+        st.subheader(f"Watchlist Saya ({len(wl)})")
         if not wl:
             st.caption("Semua film di watchlist sudah selesai ditonton!")
         else:
@@ -125,7 +125,7 @@ def render_tab_watchlist():
                         st.toast(f"'{film_selesai['judul']}' dipindahkan ke Film yang sudah ditonton!")
                         st.rerun()
                 with col_del:
-                    if st.button("Delete", key=f"del_wl_{idx}_{item['id']}", use_container_width=True):
+                    if st.button("Hapus", key=f"del_wl_{idx}_{item['id']}", use_container_width=True):
                         st.session_state["watchlist"].pop(idx)
                         st.rerun()
 
@@ -165,5 +165,5 @@ def render_tab_watchlist():
 
     col_pdf, _ = st.columns([1.4, 3.6])
     with col_pdf:
-        if st.button("📄 Export PDF", type="primary", use_container_width=True):
+        if st.button("📄 Ekspor PDF", type="primary", use_container_width=True):
             st.info("🛠️ Tahap 1 (UI/UX): Fitur Export PDF baru di tahap 4.")
