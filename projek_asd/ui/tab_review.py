@@ -3,7 +3,6 @@ import streamlit as st
 
 def render_tab_review(katalog_final: list):
     """
-    Merender Tab Reviews / Halaman Review Film (Tanggung Jawab Jannet Theodora - 71251173):
     1. Pemilih film dari katalog/watchlist/rekomendasi AI (otomatis terisi jika user klik tombol Review di Homepage).
     2. Tampilan Poster + Detail Film.
     3. Form tulis review (Nama, Rating 0-100, Review, tombol Send).

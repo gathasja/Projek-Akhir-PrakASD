@@ -10,9 +10,9 @@ from ui.tab_watchlist import render_tab_watchlist
 from ui.tab_review import render_tab_review
 from ui.tab_profile import render_tab_profile
 
-# ==========================================
-# 1. KONFIGURASI HALAMAN & GAYA VISUAL
-# ==========================================
+# =======================
+# 1. KONFIGURASI HALAMAN 
+# =======================
 st.set_page_config(
     page_title="CineMatch — Connecting you to the right story",
     page_icon="🎬",
@@ -52,7 +52,7 @@ st.session_state.setdefault("selected_movie", None)
 st.session_state.setdefault("homepage_detail_movie", None)
 st.session_state.setdefault("user_reviews", {})
 
-# Default nilai filter di session_state agar tombol Undo Stack dapat memulihkan nilai filter
+# Default nilai filter di session_state biar tombol batalkan bisa memulihkan nilai filter
 st.session_state.setdefault("f_title", "")
 st.session_state.setdefault("f_genre", [])
 st.session_state.setdefault("f_duration", (30, 240))
