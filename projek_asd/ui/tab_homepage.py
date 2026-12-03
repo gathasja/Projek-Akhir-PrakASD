@@ -147,7 +147,7 @@ def render_tab_homepage(katalog_final: list):
         with col_in:
             st.text_input(
                 "Ceritakan tema film yang kamu inginkan:",
-                placeholder="Contoh: Lagi pengen film bertema kerajaan yang epik dan penuh intrik...",
+                placeholder="Contoh: Lagi pengen nonton drakor...",
                 label_visibility="collapsed",
                 key="input_mood_ai",
             )
