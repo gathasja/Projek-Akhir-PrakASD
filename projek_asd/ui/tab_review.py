@@ -35,7 +35,7 @@ def render_tab_review(katalog_final: list):
 
     st.write("")
 
-    # LAYOUT 2 KOLOM SESUAI WIREFRAME 3.3 PROPOSAL
+
     col_kiri, col_kanan = st.columns([1.05, 1.85], gap="large")
 
     with col_kiri:
@@ -49,7 +49,6 @@ def render_tab_review(katalog_final: list):
         st.write(film_aktif["sinopsis"])
 
     with col_kanan:
-        # FORM INPUT REVIEW PENGGUNA (Nama, Rating 0-100, Review, Send)
         with st.container(border=True):
             st.markdown("#### ✍️ Tulis Review Film")
             with st.form(key=f"form_review_{film_aktif['id']}"):

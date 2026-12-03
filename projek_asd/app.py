@@ -33,7 +33,7 @@ st.markdown(
 TMDB_KEY = st.secrets.get("TMDB_API_KEY", "")
 
 # ==========================================
-# 2. INISIALISASI STATE AKUN & STRUKTUR DATA
+# 2. BUAT AKUN & STRUKTUR DATA
 # ==========================================
 st.session_state.setdefault("users_db", {"admin": "password"})
 st.session_state.setdefault("username", "admin")
