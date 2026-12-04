@@ -1,7 +1,5 @@
 from datetime import datetime
 import streamlit as st
-from services.ai_service import rekomendasi_mood_ai
-from services.tmdb_service import ambil_katalog_tmdb
 
 
 def _tambah_ke_watchlist(film: dict):
@@ -11,38 +9,8 @@ def _tambah_ke_watchlist(film: dict):
     st.session_state.watchlist.append(item_wl)
 
 
-def _cari_film_rekomendasi_tmdb(daftar_rekomendasi: list) -> list:
-    """Mengambil data kartu film lengkap dari TMDB berdasarkan judul rekomendasi AI."""
-    tmdb_key = str(st.secrets.get("TMDB_API_KEY", "")).strip()
-    if not tmdb_key or not daftar_rekomendasi:
-        return []
-
-    hasil_kartu = []
-    id_tercatat = set()
-
-    for item in daftar_rekomendasi[:3]:
-        judul_cari = str(item.get("judul", "")).strip()
-        tahun_cari = item.get("tahun")
-        if not judul_cari:
-            continue
-
-        kandidat = ambil_katalog_tmdb(judul_cari, [], tmdb_key)
-        if kandidat:
-            pilihan = kandidat[0]
-            if tahun_cari:
-                for f in kandidat:
-                    if str(f.get("tahun")) == str(tahun_cari):
-                        pilihan = f
-                        break
-            if pilihan["id"] not in id_tercatat:
-                id_tercatat.add(pilihan["id"])
-                hasil_kartu.append(pilihan)
-
-    return hasil_kartu
-
-
 def _render_grid_film(daftar_film: list, key_prefix: str):
-    """Merender daftar film dalam grid kartu 3 kolom lengkap dengan tombol Watchlist, Review, dan Detail."""
+    """Merender daftar film dalam grid kartu 3 kolom lengkap dengan gambar, Watchlist, Review, dan Detail."""
     cols = st.columns(3, gap="medium")
     watchlist = st.session_state.get("watchlist", [])
 
@@ -77,8 +45,9 @@ def _render_grid_film(daftar_film: list, key_prefix: str):
                         use_container_width=True,
                     ):
                         st.session_state.selected_movie = film
-                        st.toast(f"'{film['judul']}' dipilih! Klik tab Reviews di atas.")
-
+                        st.session_state["_pending_tab"] = "Reviews"
+                        st.rerun()
+                        
                 with c_det:
                     if st.button(
                         "Detail",
@@ -91,11 +60,11 @@ def _render_grid_film(daftar_film: list, key_prefix: str):
 
 def _render_detail_film_modal_view(film: dict):
     """
-    Tampilan detail film (sesuai Wireframe Halaman 9 Proposal):
+    Tampilan detail film:
     Poster besar di kiri + Judul, Genre/Durasi/Rating, Synopsis lengkap,
     tombol '+ Watchlist', tombol 'Review', dan tombol kembali ke katalog.
     """
-    if st.button("← Kembali ke Film Catalogue", key="btn_back_catalogue"):
+    if st.button("← Kembali ke Katalog Film", key="btn_back_catalogue"):
         st.session_state.homepage_detail_movie = None
         st.rerun()
 
@@ -140,27 +109,45 @@ def _render_detail_film_modal_view(film: dict):
                     use_container_width=True,
                 ):
                     st.session_state.selected_movie = film
-                    st.toast(f"'{film['judul']}' dipilih! Silakan buka tab Reviews.")
+                    st.session_state.homepage_detail_movie = None
+                    st.session_state["_pending_tab"] = "Reviews"
+                    st.rerun()
 
 
 def render_tab_homepage(katalog_final: list):
     """
-    Merender Tab Homepage (Tanggung Jawab Kevin Ariel Solomon - 71251208):
-    1. Area AI Mood & Story Matcher (bebas dari filter sidebar + langsung menampilkan kartu film rekomendasi).
-    2. Area Film Catalogue (Filtered & Sorted) dalam grid kartu 3 kolom + tampilan detail film.
+    Merender Tab Homepage (Tahap 1 & Tahap 2):
+    - Header sapaan user & tombol Logout
+    - Placeholder UI pencarian mood (Tahap 3)
+    - Katalog film terfilter & tersortir dari TMDB API lengkap dengan poster/backdrop & detail film
     """
     if st.session_state.get("homepage_detail_movie"):
         _render_detail_film_modal_view(st.session_state["homepage_detail_movie"])
         return
 
-    # 1. AREA AI MOOD & STORY MATCHER
+    # 0. SAPAAN USER & TOMBOL LOGOUT
+    col_greet, col_logout = st.columns([5, 1])
+    with col_greet:
+        st.subheader(f"Selamat datang, {st.session_state.get('username', 'admin')}!")
+        st.caption("Anda telah berhasil masuk ke aplikasi CineMatch.")
+    with col_logout:
+        st.write("")
+        if st.button("Logout", key="btn_logout_homepage", use_container_width=True):
+            st.session_state["logged_in"] = False
+            st.session_state["active_tab"] = "Homepage"
+            st.session_state["homepage_detail_movie"] = None
+            st.rerun()
+
+    st.divider()
+
+    # 1. AREA AI & STORY MATCHER
     with st.container(border=True):
         st.markdown("#### ✨ Cari Film Berdasarkan Moodmu Hari Ini disini")
         col_in, col_go = st.columns([5, 1])
         with col_in:
-            mood_input = st.text_input(
+            st.text_input(
                 "Ceritakan tema film yang kamu inginkan:",
-                placeholder="Contoh: Lagi pengen film bertema kerajaan yang epik dan penuh intrik...",
+                placeholder="Contoh: Lagi pengen nonton drakor...",
                 label_visibility="collapsed",
                 key="input_mood_ai",
             )
@@ -168,36 +155,12 @@ def render_tab_homepage(katalog_final: list):
             klik_go = st.button("GO", type="primary", use_container_width=True)
 
         if klik_go:
-            if not mood_input.strip():
-                st.warning("Tuliskan deskripsi mood atau tema cerita terlebih dahulu sebelum menekan GO.")
-            else:
-                with st.spinner("Asisten sedang mencarikan rekomendasi film dan memuat katalognya..."):
-                    hasil_ai = rekomendasi_mood_ai(mood_input)
-                    st.session_state["hasil_ai_mood"] = hasil_ai["penjelasan"]
-                    if hasil_ai["sukses"]:
-                        st.session_state["hasil_ai_films"] = _cari_film_rekomendasi_tmdb(
-                            hasil_ai["daftar_film"]
-                        )
-                    else:
-                        st.session_state["hasil_ai_films"] = []
-
-        if st.session_state.get("hasil_ai_mood"):
-            st.info(st.session_state["hasil_ai_mood"])
-
-            film_ai = st.session_state.get("hasil_ai_films", [])
-            if film_ai:
-                st.markdown("##### 🎬 Katalog Film Rekomendasi AI")
-                _render_grid_film(film_ai, key_prefix="ai")
-
-            if st.button("Tutup Rekomendasi AI", key="btn_clear_ai"):
-                st.session_state["hasil_ai_mood"] = ""
-                st.session_state["hasil_ai_films"] = []
-                st.rerun()
+            st.info("Fitur AI Mood Matcher akan diaktifkan pada tahap berikutnya (Tahap 3).")
 
     st.write("")
 
-    # 2. AREA FILM CATALOGUE (FILTERED & SORTED)
-    st.subheader("Film Catalogue (Filtered & Sorted)")
+    # 2. AREA KATALOG FILM (TERFILTER & TERSORTIR DARI TMDB API)
+    st.subheader("Beranda CineMatch")
 
     if st.session_state.get("tmdb_error"):
         st.error(f"⚠️ {st.session_state['tmdb_error']}")

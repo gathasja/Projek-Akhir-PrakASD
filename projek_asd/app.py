@@ -8,37 +8,22 @@ from utils.dsa_helpers import (
 from ui.tab_homepage import render_tab_homepage
 from ui.tab_watchlist import render_tab_watchlist
 from ui.tab_review import render_tab_review
+from ui.tab_profile import render_tab_profile
 
-# ==========================================
-# 1. KONFIGURASI HALAMAN & GAYA VISUAL
-# ==========================================
+# 1. Bagian Konfigurasi halaman 
+
 st.set_page_config(
     page_title="CineMatch — Connecting you to the right story",
     page_icon="🎬",
     layout="wide",
 )
 
-# Custom CSS ringan agar nuansa warna selaras dengan wireframe di proposal
 st.markdown(
     """
     <style>
-    [data-testid="stSidebar"] {
-        background-color: #DCE1FA;
-    }
-    .main-title {
-        text-align: center;
-        font-size: 2.5rem;
-        font-weight: 800;
-        color: #4A558F;
-        margin-bottom: 0;
-    }
-    .main-tagline {
-        text-align: center;
-        font-size: 1rem;
-        color: #64748B;
-        margin-top: 0;
-        margin-bottom: 1.2rem;
-    }
+    [data-testid="stSidebar"] { background-color: #DCE1FA; }
+    .main-title { text-align: center; font-size: 2.5rem; font-weight: 800; color: #4A558F; margin-bottom: 0; }
+    .main-tagline { text-align: center; font-size: 1rem; color: #64748B; margin-top: 0; margin-bottom: 1.2rem; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -46,27 +31,26 @@ st.markdown(
 
 TMDB_KEY = st.secrets.get("TMDB_API_KEY", "")
 
-# ==========================================
-# 2. INISIALISASI STRUKTUR DATA (SESSION STATE)
-# ==========================================
-if "api_cache" not in st.session_state:
-    st.session_state.api_cache = {}
-if "detail_cache" not in st.session_state:
-    st.session_state.detail_cache = {}
-if "filter_stack_data" not in st.session_state:
-    st.session_state.filter_stack_data = []
-if "watchlist" not in st.session_state:
-    st.session_state.watchlist = []
-if "watched_films" not in st.session_state:
-    st.session_state.watched_films = []
-if "selected_movie" not in st.session_state:
-    st.session_state.selected_movie = None
-if "homepage_detail_movie" not in st.session_state:
-    st.session_state.homepage_detail_movie = None
-if "user_reviews" not in st.session_state:
-    st.session_state.user_reviews = {}
+# 2. bagian buat akun & struktur data
 
-# Default nilai filter di session_state agar tombol Undo Stack dapat memulihkan nilai filter
+st.session_state.setdefault("users_db", {"admin": "password"})
+st.session_state.setdefault("username", "admin")
+st.session_state.setdefault("password", "password")
+st.session_state.setdefault("logged_in", False)
+st.session_state.setdefault("active_tab", "Homepage")
+st.session_state.setdefault("nav_tabs_cinematch", st.session_state["active_tab"])
+st.session_state.setdefault("_pending_tab", None)
+
+st.session_state.setdefault("api_cache", {})
+st.session_state.setdefault("detail_cache", {})
+st.session_state.setdefault("filter_stack_data", [])
+st.session_state.setdefault("watchlist", [])
+st.session_state.setdefault("watched_films", [])
+st.session_state.setdefault("selected_movie", None)
+st.session_state.setdefault("homepage_detail_movie", None)
+st.session_state.setdefault("user_reviews", {})
+
+# Default nilai filter di session_state biar tombol batalkan bisa memulihkan nilai filter
 st.session_state.setdefault("f_title", "")
 st.session_state.setdefault("f_genre", [])
 st.session_state.setdefault("f_duration", (30, 240))
@@ -76,14 +60,68 @@ st.session_state.setdefault("f_sort", "Rating (Descending)")
 
 history_stack = FilterHistoryStack(st.session_state.filter_stack_data)
 
-# ==========================================
-# 3. SIDEBAR: FILTER & SORTING (Sesuai Wireframe Proposal)
-# ==========================================
+st.markdown('<div class="main-title">CineMatch</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-tagline">"Connecting you to the right story."</div>', unsafe_allow_html=True)
+
+# 3. bagian halaman login & buat akun baru
+
+if not st.session_state["logged_in"]:
+    _, col_login, _ = st.columns([1, 1.4, 1])
+    with col_login:
+        with st.container(border=True):
+            tab_masuk, tab_daftar = st.tabs(["🔑 Login", "📝 Daftar Akun Baru"])
+
+            with tab_masuk:
+                st.caption("Masukkan kredensial Anda untuk masuk.")
+                with st.form("form_login_cinematch"):
+                    username_input = st.text_input("Username")
+                    password_input = st.text_input("Password", type="password")
+                    submit_login = st.form_submit_button("Login", type="primary", use_container_width=True)
+
+                if submit_login:
+                    users_db = st.session_state["users_db"]
+                    if username_input in users_db and users_db[username_input] == password_input:
+                        st.session_state["username"] = username_input
+                        st.session_state["password"] = password_input
+                        st.session_state["logged_in"] = True
+                        st.session_state["active_tab"] = "Homepage"
+                        st.session_state["nav_tabs_cinematch"] = "Homepage"
+                        st.session_state["_pending_tab"] = None
+                        st.rerun()
+                    else:
+                        st.error("Login gagal. Username atau password salah.")
+
+            with tab_daftar:
+                st.caption("Buat profil akun baru untuk masuk ke CineMatch.")
+                with st.form("form_register_cinematch"):
+                    reg_user = st.text_input("Username Baru")
+                    reg_pass = st.text_input("Password Baru", type="password")
+                    reg_confirm = st.text_input("Konfirmasi Password", type="password")
+                    submit_register = st.form_submit_button("Buat Akun", type="primary", use_container_width=True)
+
+                if submit_register:
+                    u_clean = reg_user.strip()
+                    p_clean = reg_pass.strip()
+                    if not u_clean or not p_clean:
+                        st.error("Username dan password tidak boleh kosong!")
+                    elif u_clean in st.session_state["users_db"]:
+                        st.error(f"Username '{u_clean}' sudah terdaftar. Gunakan nama lain.")
+                    elif p_clean != reg_confirm.strip():
+                        st.error("Konfirmasi password tidak cocok!")
+                    else:
+                        st.session_state["users_db"][u_clean] = p_clean
+                        st.success(f"Akun '{u_clean}' berhasil dibuat! Silakan pindah ke tab Login untuk masuk.")
+    st.stop()
+
+# 4. bagian sidebar (filter2) & API TMDB
+
 with st.sidebar:
+    st.markdown(f"👤 Masuk sebagai **{st.session_state['username']}**")
+    st.divider()
     st.markdown("### 🎬 Filter & Pencarian")
 
     title_input = st.text_input(
-        "Title",
+        "Judul",
         key="f_title",
         placeholder="Cari judul film...",
     )
@@ -96,7 +134,7 @@ with st.sidebar:
     )
 
     duration_input = st.slider(
-        "Film Duration (menit)",
+        "Durasi Film (menit)",
         min_value=30,
         max_value=240,
         key="f_duration",
@@ -104,7 +142,7 @@ with st.sidebar:
     )
 
     rating_input = st.slider(
-        "Film Rating (%)",
+        "Minimal Rating (%)",
         min_value=0,
         max_value=100,
         key="f_rating",
@@ -112,14 +150,14 @@ with st.sidebar:
     )
 
     year_input = st.slider(
-        "Release Year",
+        "Tahun Rilis",
         min_value=1980,
         max_value=2026,
         key="f_year",
     )
 
     sort_input = st.selectbox(
-        "Sort",
+        "Urutan",
         options=[
             "Rating (Descending)",
             "Rating (Ascending)",
@@ -132,7 +170,7 @@ with st.sidebar:
         key="f_sort",
     )
 
-    # Pengambilan data TMDB -> Algoritma Searching -> Algoritma Selection Sort
+    # Pengambilan data TMDB -> Algoritma Linear Searching -> Algoritma Selection Sort
     katalog_mentah = ambil_katalog_tmdb(title_input, genre_input, TMDB_KEY)
     katalog_terfilter = filter_katalog_searching(
         katalog_mentah,
@@ -143,12 +181,15 @@ with st.sidebar:
     )
     katalog_final = urutkan_katalog_selection_sort(katalog_terfilter, sort_input)
 
+    if st.session_state.get("tmdb_error"):
+        st.error(st.session_state["tmdb_error"])
+
     st.caption(f"Menampilkan {len(katalog_final)} dari {len(katalog_mentah)} film.")
 
-    # Tombol Save (Push ke Stack) & Undo (Pop dari Stack)
+    # Tombol Simpan (Push ke Stack) & Batalkan (Pop dari Stack)
     col_save, col_undo = st.columns(2)
     with col_save:
-        if st.button("Save", use_container_width=True):
+        if st.button("Simpan", use_container_width=True):
             history_stack.push({
                 "title": title_input,
                 "genre": list(genre_input),
@@ -160,7 +201,7 @@ with st.sidebar:
             st.toast(f"Filter disimpan ke Stack! (Total riwayat: {history_stack.size()})")
 
     with col_undo:
-        if st.button("Undo", use_container_width=True, disabled=history_stack.is_empty()):
+        if st.button("Batalkan", use_container_width=True, disabled=history_stack.is_empty()):
             prev = history_stack.pop()
             if prev:
                 st.session_state["f_title"] = prev["title"]
@@ -172,28 +213,38 @@ with st.sidebar:
                 st.toast("Parameter filter dikembalikan dari riwayat Stack!")
                 st.rerun()
 
-    if st.button("🔄 Refresh Data API", use_container_width=True):
+    if st.button("🔄 Muat Ulang Data API", use_container_width=True):
         st.session_state.api_cache.clear()
         st.session_state.detail_cache.clear()
         st.rerun()
 
-# ==========================================
-# 4. HEADER & 3 TAB UTAMA (Homepage, Watchlist, Reviews)
-# ==========================================
-st.markdown('<div class="main-title">CineMatch</div>', unsafe_allow_html=True)
-st.markdown('<div class="main-tagline">"Connecting you to the right story."</div>', unsafe_allow_html=True)
 
-tab_homepage, tab_watchlist, tab_reviews = st.tabs([
-    "Homepage",
-    "Watchlist",
-    "Reviews",
-])
+# 5. bagian navigasi tab & render halaman
 
-with tab_homepage:
+if st.session_state.get("_pending_tab"):
+    st.session_state["active_tab"] = st.session_state["_pending_tab"]
+    st.session_state["nav_tabs_cinematch"] = st.session_state["_pending_tab"]
+    st.session_state["_pending_tab"] = None
+
+daftar_tab = ["Homepage", "Watchlist", "Reviews", "Profile"]
+tab_terpilih = st.segmented_control(
+    "Navigasi",
+    options=daftar_tab,
+    key="nav_tabs_cinematch",
+    label_visibility="collapsed",
+)
+
+if tab_terpilih and tab_terpilih != st.session_state["active_tab"]:
+    st.session_state["active_tab"] = tab_terpilih
+    st.rerun()
+
+st.divider()
+
+if st.session_state["active_tab"] == "Homepage":
     render_tab_homepage(katalog_final)
-
-with tab_watchlist:
+elif st.session_state["active_tab"] == "Watchlist":
     render_tab_watchlist()
-
-with tab_reviews:
+elif st.session_state["active_tab"] == "Reviews":
     render_tab_review(katalog_final)
+elif st.session_state["active_tab"] == "Profile":
+    render_tab_profile()
