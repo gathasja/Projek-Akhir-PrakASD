@@ -163,7 +163,15 @@ def render_tab_watchlist():
 
     st.write("")
 
-    col_pdf, _ = st.columns([1.4, 3.6])
+    col_pdf, _ = st.columns([1.6, 3.4])
     with col_pdf:
-        if st.button("📄 Ekspor PDF", type="primary", use_container_width=True):
-            st.info("🛠️ Tahap 1 (UI/UX): Fitur Export PDF baru di tahap 4.")
+        pdf_bytes = ekspor_ke_pdf(wl, watched)
+        nama_file_pdf = f"CineMatch_Report_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
+        st.download_button(
+            label="📄 Download Laporan PDF",
+            data=pdf_bytes,
+            file_name=nama_file_pdf,
+            mime="application/pdf",
+            type="primary",
+            use_container_width=True,
+        )
