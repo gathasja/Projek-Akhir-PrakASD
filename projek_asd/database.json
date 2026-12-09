@@ -35,6 +35,58 @@
             "created_at": "2026-12-09T23:42:07"
         }
     ],
-    "watchlist": [],
-    "watched_films": []
+    "watchlist": [
+        {
+            "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
+            "film": {
+                "id": 1255833,
+                "judul": "Whalefall",
+                "original_title": "Whalefall",
+                "tahun": 2026,
+                "rating": 7.2,
+                "rating_persen": 72,
+                "durasi": 106,
+                "durasi_str": "1h 46m",
+                "genre": "Thriller",
+                "genre_list": [
+                    "Thriller"
+                ],
+                "sutradara": "Brian Duffield",
+                "produser": "Allan Mandelbaum, Ron Howard",
+                "sinopsis": "Following the death of his father, Jay Gardiner goes diving off the central Coast of California in search of his remains, but is swallowed by a massive sperm whale. While trapped inside its belly with only one hour of oxygen left, Jay comes to realize that the hard-earned lessons his father imparted may be the key to his escape.",
+                "poster_url": "https://image.tmdb.org/t/p/w500/vjTYUTgh9nO88i6HZ4YPRhiFL05.jpg",
+                "backdrop_url": "https://image.tmdb.org/t/p/w1280/uCA9Uz9Iq7PxCc21S5cRrjyEn2x.jpg",
+                "bulan_tonton": "Dec 2026",
+                "tanggal_tonton": "2026-12-01"
+            }
+        }
+    ],
+    "watched_films": [
+        {
+            "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
+            "film": {
+                "id": 969681,
+                "judul": "Spider-Man: Brand New Day",
+                "original_title": "Spider-Man: Brand New Day",
+                "tahun": 2026,
+                "rating": 8.4,
+                "rating_persen": 84,
+                "durasi": 145,
+                "durasi_str": "2h 25m",
+                "genre": "Science Fiction/Action/Adventure",
+                "genre_list": [
+                    "Science Fiction",
+                    "Action",
+                    "Adventure"
+                ],
+                "sutradara": "Destin Daniel Cretton",
+                "produser": "Kevin Feige, Amy Pascal",
+                "sinopsis": "Fighting crime full-time as Spider-Man in a world that doesn't remember him—and the pressure of seeing his old friends move on without him—sparks a change in Peter Parker he may not have the power to control. But that transformation might also be the only thing that can stop a shocking new threat to the city and those he loves - a powerful villain no one can even see.",
+                "poster_url": "https://image.tmdb.org/t/p/w500/bjiS5ipwxb9JFy3XRRN4OAilSeX.jpg",
+                "backdrop_url": "https://image.tmdb.org/t/p/w1280/r08LxMJCbf1SiJIWeyH9aJmdqwC.jpg",
+                "bulan_tonton": "Dec 2026",
+                "tanggal_tonton": "2026-12-01"
+            }
+        }
+    ]
 }

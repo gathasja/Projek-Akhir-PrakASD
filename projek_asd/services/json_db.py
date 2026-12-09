@@ -186,3 +186,169 @@ def get_movie_reviews(movie_id):
             })
 
     return daftar_review
+
+
+def add_to_watchlist(user_id, film):
+    """Menambahkan film ke watchlist pengguna."""
+    data = load_data()
+
+    sudah_ada = any(
+        item["user_id"] == user_id
+        and str(item["film"]["id"]) == str(film["id"])
+        for item in data["watchlist"]
+    )
+
+    if sudah_ada:
+        return False
+
+    data["watchlist"].append({
+        "user_id": user_id,
+        "film": film.copy()
+    })
+
+    save_data(data)
+    return True
+
+
+def remove_from_watchlist(user_id, movie_id):
+    """Menghapus film dari watchlist pengguna."""
+    data = load_data()
+
+    data["watchlist"] = [
+        item for item in data["watchlist"]
+        if not (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        )
+    ]
+
+    save_data(data)
+
+
+def update_watchlist_film(user_id, movie_id, updates):
+    """Memperbarui data film di watchlist."""
+    data = load_data()
+
+    for item in data["watchlist"]:
+        if (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        ):
+            item["film"].update(updates)
+
+    save_data(data)
+
+
+def move_to_watched(user_id, movie_id):
+    """Memindahkan film dari watchlist ke watched films."""
+    data = load_data()
+
+    film_ditemukan = None
+
+    for item in data["watchlist"]:
+        if (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        ):
+            film_ditemukan = item["film"].copy()
+            break
+
+    if film_ditemukan is None:
+        return False
+
+    sudah_ada = any(
+        item["user_id"] == user_id
+        and str(item["film"]["id"]) == str(movie_id)
+        for item in data["watched_films"]
+    )
+
+    if sudah_ada:
+        return False
+
+    data["watchlist"] = [
+        item for item in data["watchlist"]
+        if not (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        )
+    ]
+
+    data["watched_films"].append({
+        "user_id": user_id,
+        "film": film_ditemukan
+    })
+
+    save_data(data)
+    return True
+
+
+def move_back_to_watchlist(user_id, movie_id):
+    """Mengembalikan film dari watched ke watchlist."""
+    data = load_data()
+
+    film_ditemukan = None
+
+    for item in data["watched_films"]:
+        if (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        ):
+            film_ditemukan = item["film"].copy()
+            break
+
+    if film_ditemukan is None:
+        return False
+
+    sudah_ada = any(
+        item["user_id"] == user_id
+        and str(item["film"]["id"]) == str(movie_id)
+        for item in data["watchlist"]
+    )
+
+    if sudah_ada:
+        return False
+
+    data["watched_films"] = [
+        item for item in data["watched_films"]
+        if not (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        )
+    ]
+
+    data["watchlist"].append({
+        "user_id": user_id,
+        "film": film_ditemukan
+    })
+
+    save_data(data)
+    return True
+
+
+def remove_from_watched(user_id, movie_id):
+    """Menghapus film dari daftar watched."""
+    data = load_data()
+
+    data["watched_films"] = [
+        item for item in data["watched_films"]
+        if not (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        )
+    ]
+
+    save_data(data)
+
+
+def update_watched_film(user_id, movie_id, updates):
+    """Memperbarui data film yang sudah ditonton."""
+    data = load_data()
+
+    for item in data["watched_films"]:
+        if (
+            item["user_id"] == user_id
+            and str(item["film"]["id"]) == str(movie_id)
+        ):
+            item["film"].update(updates)
+
+    save_data(data)
