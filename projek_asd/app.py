@@ -9,6 +9,13 @@ from ui.tab_homepage import render_tab_homepage
 from ui.tab_watchlist import render_tab_watchlist
 from ui.tab_review import render_tab_review
 from ui.tab_profile import render_tab_profile
+from services.json_db import (
+    register_user,
+    authenticate_user,
+    get_user_watchlist,
+    get_user_watched_films,
+)
+
 
 # 1. Bagian Konfigurasi halaman 
 
@@ -33,10 +40,11 @@ TMDB_KEY = st.secrets.get("TMDB_API_KEY", "")
 
 # 2. bagian buat akun & struktur data
 
-st.session_state.setdefault("users_db", {"admin": "password"})
-st.session_state.setdefault("username", "admin")
-st.session_state.setdefault("password", "password")
+
+st.session_state.setdefault("user_id", None)
+st.session_state.setdefault("username", "")
 st.session_state.setdefault("logged_in", False)
+
 st.session_state.setdefault("active_tab", "Homepage")
 st.session_state.setdefault("nav_tabs_cinematch", st.session_state["active_tab"])
 st.session_state.setdefault("_pending_tab", None)
@@ -50,7 +58,7 @@ st.session_state.setdefault("selected_movie", None)
 st.session_state.setdefault("homepage_detail_movie", None)
 st.session_state.setdefault("user_reviews", {})
 
-# Default nilai filter di session_state biar tombol batalkan bisa memulihkan nilai filter
+# Default nilai filter
 st.session_state.setdefault("f_title", "")
 st.session_state.setdefault("f_genre", [])
 st.session_state.setdefault("f_duration", (30, 240))
@@ -60,58 +68,131 @@ st.session_state.setdefault("f_sort", "Rating (Descending)")
 
 history_stack = FilterHistoryStack(st.session_state.filter_stack_data)
 
-st.markdown('<div class="main-title">CineMatch</div>', unsafe_allow_html=True)
-st.markdown('<div class="main-tagline">"Connecting you to the right story."</div>', unsafe_allow_html=True)
+
 
 # 3. bagian halaman login & buat akun baru
 
 if not st.session_state["logged_in"]:
     _, col_login, _ = st.columns([1, 1.4, 1])
+
     with col_login:
         with st.container(border=True):
-            tab_masuk, tab_daftar = st.tabs(["🔑 Login", "📝 Daftar Akun Baru"])
+            tab_masuk, tab_daftar = st.tabs(
+                ["🔑 Login", "📝 Daftar Akun Baru"]
+            )
+
+            # ==========================
+            # LOGIN
+            # ==========================
 
             with tab_masuk:
                 st.caption("Masukkan kredensial Anda untuk masuk.")
+
                 with st.form("form_login_cinematch"):
                     username_input = st.text_input("Username")
-                    password_input = st.text_input("Password", type="password")
-                    submit_login = st.form_submit_button("Login", type="primary", use_container_width=True)
+                    password_input = st.text_input(
+                        "Password",
+                        type="password"
+                    )
+
+                    submit_login = st.form_submit_button(
+                        "Login",
+                        type="primary",
+                        use_container_width=True
+                    )
 
                 if submit_login:
-                    users_db = st.session_state["users_db"]
-                    if username_input in users_db and users_db[username_input] == password_input:
-                        st.session_state["username"] = username_input
-                        st.session_state["password"] = password_input
+                    user = authenticate_user(
+                        username_input,
+                        password_input
+                    )
+
+                    if user:
+                        st.session_state["user_id"] = user["id"]
+                        st.session_state["username"] = user["username"]
                         st.session_state["logged_in"] = True
+
+                        # Memuat Watchlist milik pengguna
+                        st.session_state["watchlist"] = [
+                            item["film"]
+                            for item in get_user_watchlist(user["id"])
+                        ]
+
+                        # Memuat Watched Films milik pengguna
+                        st.session_state["watched_films"] = [
+                            item["film"]
+                            for item in get_user_watched_films(user["id"])
+                        ]
+
                         st.session_state["active_tab"] = "Homepage"
                         st.session_state["nav_tabs_cinematch"] = "Homepage"
                         st.session_state["_pending_tab"] = None
+
                         st.rerun()
+
                     else:
-                        st.error("Login gagal. Username atau password salah.")
+                        st.error(
+                            "Login gagal. Username atau password salah."
+                        )
+
+            # ==========================
+            # REGISTER
+            # ==========================
 
             with tab_daftar:
-                st.caption("Buat profil akun baru untuk masuk ke CineMatch.")
+                st.caption(
+                    "Buat profil akun baru untuk masuk ke CineMatch."
+                )
+
                 with st.form("form_register_cinematch"):
                     reg_user = st.text_input("Username Baru")
-                    reg_pass = st.text_input("Password Baru", type="password")
-                    reg_confirm = st.text_input("Konfirmasi Password", type="password")
-                    submit_register = st.form_submit_button("Buat Akun", type="primary", use_container_width=True)
+
+                    reg_pass = st.text_input(
+                        "Password Baru",
+                        type="password"
+                    )
+
+                    reg_confirm = st.text_input(
+                        "Konfirmasi Password",
+                        type="password"
+                    )
+
+                    submit_register = st.form_submit_button(
+                        "Buat Akun",
+                        type="primary",
+                        use_container_width=True
+                    )
 
                 if submit_register:
                     u_clean = reg_user.strip()
-                    p_clean = reg_pass.strip()
+                    p_clean = reg_pass
+
                     if not u_clean or not p_clean:
-                        st.error("Username dan password tidak boleh kosong!")
-                    elif u_clean in st.session_state["users_db"]:
-                        st.error(f"Username '{u_clean}' sudah terdaftar. Gunakan nama lain.")
-                    elif p_clean != reg_confirm.strip():
-                        st.error("Konfirmasi password tidak cocok!")
+                        st.error(
+                            "Username dan password tidak boleh kosong!"
+                        )
+
+                    elif p_clean != reg_confirm:
+                        st.error(
+                            "Konfirmasi password tidak cocok!"
+                        )
+
                     else:
-                        st.session_state["users_db"][u_clean] = p_clean
-                        st.success(f"Akun '{u_clean}' berhasil dibuat! Silakan pindah ke tab Login untuk masuk.")
+                        berhasil, pesan = register_user(
+                            u_clean,
+                            p_clean
+                        )
+
+                        if berhasil:
+                            st.success(
+                                f"Akun '{u_clean}' berhasil dibuat! "
+                                "Silakan masuk melalui tab Login."
+                            )
+                        else:
+                            st.error(pesan)
+
     st.stop()
+
 
 # 4. bagian sidebar (filter2) & API TMDB
 

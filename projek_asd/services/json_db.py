@@ -115,3 +115,74 @@ def update_profile(user_id, new_username, new_password=None):
             return True, "Profile berhasil diperbarui."
 
     return False, "Akun tidak ditemukan."
+
+
+def get_user_watchlist(user_id):
+    data = load_data()
+    return [
+        item for item in data["watchlist"]
+        if item["user_id"] == user_id
+    ]
+
+
+def get_user_watched_films(user_id):
+    data = load_data()
+    return [
+        item for item in data["watched_films"]
+        if item["user_id"] == user_id
+    ]
+
+
+from datetime import datetime
+
+
+def add_review(user_id, movie_id, nama_film, rating, review, is_anonymous=False):
+    """Menyimpan review film ke database JSON."""
+    data = load_data()
+
+    review_baru = {
+        "id": str(uuid.uuid4()),
+        "user_id": user_id,
+        "movie_id": movie_id,
+        "nama_film": nama_film,
+        "rating": rating,
+        "review": review.strip(),
+        "is_anonymous": is_anonymous,
+        "created_at": datetime.now().isoformat(timespec="seconds")
+    }
+
+    data["reviews"].append(review_baru)
+    save_data(data)
+
+    return True
+
+
+def get_movie_reviews(movie_id):
+    """Mengambil seluruh review berdasarkan ID film."""
+    data = load_data()
+    daftar_review = []
+
+    for review in data["reviews"]:
+        if str(review["movie_id"]) == str(movie_id):
+
+            # Cari username pemilik review
+            user = next(
+                (
+                    u for u in data["users"]
+                    if u["id"] == review["user_id"]
+                ),
+                None
+            )
+
+            # Sembunyikan identitas jika anonymous
+            nama = "Anonymous"
+
+            if not review["is_anonymous"] and user:
+                nama = user["username"]
+
+            daftar_review.append({
+                **review,
+                "nama": nama
+            })
+
+    return daftar_review

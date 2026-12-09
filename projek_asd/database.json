@@ -1,0 +1,40 @@
+{
+    "users": [
+        {
+            "id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
+            "username": "Monmon",
+            "password_hash": "1203ea0b117b176d759919adb3b239ec5c3d3e97be6e1961b00711baa845e796",
+            "salt": "79f2e5964c4f4cfa48ed535ec7da29c6"
+        },
+        {
+            "id": "df348d3d-4515-46a3-956d-f739fdcbc91e",
+            "username": "admin",
+            "password_hash": "5c38f1f97c7751fc58d05d7c953c90702123e5df5c9bd960cfe32aae56e95551",
+            "salt": "1ada73b980b151d52847960fb0b5db6e"
+        }
+    ],
+    "reviews": [
+        {
+            "id": "dc22e13e-09ff-44f2-a3ac-cf94c985cc9f",
+            "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
+            "movie_id": 969681,
+            "nama_film": "Spider-Man: Brand New Day",
+            "rating": 80,
+            "review": "keren coey",
+            "is_anonymous": false,
+            "created_at": "2026-12-09T23:40:49"
+        },
+        {
+            "id": "986a04c2-35f3-4690-8be8-8e1c3b473144",
+            "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
+            "movie_id": 969681,
+            "nama_film": "Spider-Man: Brand New Day",
+            "rating": 80,
+            "review": "alamak jean grey  <3",
+            "is_anonymous": true,
+            "created_at": "2026-12-09T23:42:07"
+        }
+    ],
+    "watchlist": [],
+    "watched_films": []
+}
