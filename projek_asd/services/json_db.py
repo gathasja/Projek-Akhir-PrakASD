@@ -1,0 +1,117 @@
+import json
+import hashlib
+import hmac
+import os
+import uuid
+from pathlib import Path
+
+# Lokasi database.json di folder utama projek_asd
+DATABASE_FILE = Path(__file__).resolve().parent.parent / "database.json"
+
+
+def load_data():
+    """Membaca seluruh data dari database.json."""
+    if not DATABASE_FILE.exists():
+        data = {
+            "users": [],
+            "reviews": [],
+            "watchlist": [],
+            "watched_films": []
+        }
+        save_data(data)
+        return data
+
+    with open(DATABASE_FILE, "r", encoding="utf-8") as file:
+        return json.load(file)
+
+
+def save_data(data):
+    """Menyimpan seluruh data ke database.json."""
+    with open(DATABASE_FILE, "w", encoding="utf-8") as file:
+        json.dump(data, file, indent=4, ensure_ascii=False)
+
+
+def hash_password(password, salt=None):
+    """Mengubah password menjadi hash agar tidak disimpan sebagai teks biasa."""
+    if salt is None:
+        salt = os.urandom(16).hex()
+
+    password_hash = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        bytes.fromhex(salt),
+        100_000
+    ).hex()
+
+    return password_hash, salt
+
+
+def register_user(username, password):
+    """Mendaftarkan akun pengguna baru."""
+    data = load_data()
+    username = username.strip()
+
+    if not username or not password:
+        return False, "Username dan password tidak boleh kosong."
+
+    if any(user["username"].lower() == username.lower()
+           for user in data["users"]):
+        return False, "Username sudah terdaftar."
+
+    password_hash, salt = hash_password(password)
+
+    user = {
+        "id": str(uuid.uuid4()),
+        "username": username,
+        "password_hash": password_hash,
+        "salt": salt
+    }
+
+    data["users"].append(user)
+    save_data(data)
+
+    return True, "Akun berhasil dibuat."
+
+
+def authenticate_user(username, password):
+    """Memeriksa username dan password saat login."""
+    data = load_data()
+
+    for user in data["users"]:
+        if user["username"].lower() == username.strip().lower():
+            password_hash, _ = hash_password(password, user["salt"])
+
+            if hmac.compare_digest(password_hash, user["password_hash"]):
+                return user
+
+            return None
+
+    return None
+
+
+def update_profile(user_id, new_username, new_password=None):
+    """Memperbarui username dan/atau password pengguna."""
+    data = load_data()
+    new_username = new_username.strip()
+
+    if not new_username:
+        return False, "Username tidak boleh kosong."
+
+    for user in data["users"]:
+        if (user["id"] != user_id and
+                user["username"].lower() == new_username.lower()):
+            return False, "Username sudah digunakan akun lain."
+
+    for user in data["users"]:
+        if user["id"] == user_id:
+            user["username"] = new_username
+
+            if new_password:
+                password_hash, salt = hash_password(new_password)
+                user["password_hash"] = password_hash
+                user["salt"] = salt
+
+            save_data(data)
+            return True, "Profile berhasil diperbarui."
+
+    return False, "Akun tidak ditemukan."
