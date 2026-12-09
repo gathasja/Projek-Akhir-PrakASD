@@ -207,7 +207,7 @@ def render_tab_homepage(katalog_final: list):
     st.write("")
 
     # 2. AREA KATALOG FILM (TERFILTER & TERSORTIR DARI TMDB API)
-    st.subheader("Katalog Film (Terfilter & Tersortir)")
+    st.subheader("Beranda CineMatch")
 
     if st.session_state.get("tmdb_error"):
         st.error(f"⚠️ {st.session_state['tmdb_error']}")
