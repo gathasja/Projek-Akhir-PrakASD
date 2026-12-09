@@ -170,7 +170,7 @@ with st.sidebar:
         key="f_sort",
     )
 
-    # Pengambilan data TMDB -> Algoritma Linear Searching -> Algoritma Selection Sort
+    # Pengambilan data TMDB -> Algoritma Linear Searching -> Algoritma Selection Sort-
     katalog_mentah = ambil_katalog_tmdb(title_input, genre_input, TMDB_KEY)
     katalog_terfilter = filter_katalog_searching(
         katalog_mentah,
