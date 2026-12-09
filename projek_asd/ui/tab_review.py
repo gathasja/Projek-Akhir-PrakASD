@@ -3,7 +3,6 @@ import streamlit as st
 
 def render_tab_review(katalog_final: list):
     """
-    Merender Tab Reviews / Halaman Review Film (Tanggung Jawab Jannet Theodora - 71251173):
     1. Pemilih film dari katalog/watchlist/rekomendasi AI (otomatis terisi jika user klik tombol Review di Homepage).
     2. Tampilan Poster + Detail Film.
     3. Form tulis review (Nama, Rating 0-100, Review, tombol Send).
@@ -35,7 +34,7 @@ def render_tab_review(katalog_final: list):
 
     st.write("")
 
-    # LAYOUT 2 KOLOM SESUAI WIREFRAME 3.3 PROPOSAL
+
     col_kiri, col_kanan = st.columns([1.05, 1.85], gap="large")
 
     with col_kiri:
@@ -49,14 +48,13 @@ def render_tab_review(katalog_final: list):
         st.write(film_aktif["sinopsis"])
 
     with col_kanan:
-        # FORM INPUT REVIEW PENGGUNA (Nama, Rating 0-100, Review, Send)
         with st.container(border=True):
             st.markdown("#### ✍️ Tulis Review Film")
             with st.form(key=f"form_review_{film_aktif['id']}"):
                 nama_reviewer = st.text_input("Nama", placeholder="Masukkan nama kamu...")
                 rating_reviewer = st.slider("Rating (0-100)", min_value=0, max_value=100, value=80)
-                teks_review = st.text_area("Review", placeholder="Tulis ulasan singkat atau detail mengenai film ini...")
-                kirim_review = st.form_submit_button("Send", type="primary")
+                teks_review = st.text_area("Ulasan", placeholder="Tulis ulasan singkat atau detail mengenai film ini...")
+                kirim_review = st.form_submit_button("Kirim", type="primary")
 
                 if kirim_review:
                     if not teks_review.strip():
@@ -74,12 +72,12 @@ def render_tab_review(katalog_final: list):
 
         # CONTAINER OTHER REVIEWS
         with st.container(border=True):
-            st.markdown("#### 💬 Other Reviews")
+            st.markdown("#### 💬 Ulasan Lainnya")
             mid = film_aktif["id"]
             daftar_review = st.session_state.user_reviews.get(mid, [])
 
             if not daftar_review:
-                st.caption("Belum ada review untuk film ini. Jadilah yang pertama menulis ulasan di atas!")
+                st.caption("Belum ada ulasan untuk film ini. Jadilah yang pertama menulis ulasan di atas!")
             else:
                 for rev in reversed(daftar_review):
                     st.markdown(f"**{rev['nama']} - {rev['rating']}%**")
