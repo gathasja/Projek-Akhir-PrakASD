@@ -6,7 +6,7 @@ __pycache__/
 venv/
 env/
 
-# Streamlit Secrets (JANGAN UPLOAD API KEY KE GITHUB)
+# Streamlit Secrets (jangan di up ke github ges!!)
 .streamlit/secrets.toml
 
 # OS & Editor
