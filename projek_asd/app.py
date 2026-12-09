@@ -10,7 +10,7 @@ from ui.tab_watchlist import render_tab_watchlist
 from ui.tab_review import render_tab_review
 from ui.tab_profile import render_tab_profile
 
-# 1. Bagian Konfigurasi halaman 
+# 1. Bagian Konfigurasi halaman
 
 st.set_page_config(
     page_title="CineMatch — Connecting you to the right story",
@@ -31,35 +31,13 @@ st.markdown(
 
 TMDB_KEY = st.secrets.get("TMDB_API_KEY", "")
 
-<<<<<<< HEAD
-
-# ==========================================
-# 2. INISIALISASI STRUKTUR DATA (SESSION STATE)
-# ==========================================
-if "api_cache" not in st.session_state:
-    st.session_state.api_cache = {}
-if "detail_cache" not in st.session_state:
-    st.session_state.detail_cache = {}
-if "filter_stack_data" not in st.session_state:
-    st.session_state.filter_stack_data = []
-if "watchlist" not in st.session_state:
-    st.session_state.watchlist = []
-if "selected_movie" not in st.session_state:
-    st.session_state.selected_movie = None
-if "homepage_detail_movie" not in st.session_state:
-    st.session_state.homepage_detail_movie = None
-if "user_reviews" not in st.session_state:
-    st.session_state.user_reviews = {}
-=======
-# 2. bagian buat akun & struktur data
->>>>>>> 8ea5589caf30716dd6e27b8c80c4473e2d92e368
+# 2. Bagian buat akun & struktur data
 
 st.session_state.setdefault("users_db", {"admin": "password"})
-st.session_state.setdefault("username", "admin")
-st.session_state.setdefault("password", "password")
+st.session_state.setdefault("username", "")
+st.session_state.setdefault("password", "")
 st.session_state.setdefault("logged_in", False)
 st.session_state.setdefault("active_tab", "Homepage")
-st.session_state.setdefault("nav_tabs_cinematch", st.session_state["active_tab"])
 st.session_state.setdefault("_pending_tab", None)
 
 st.session_state.setdefault("api_cache", {})
@@ -84,7 +62,7 @@ history_stack = FilterHistoryStack(st.session_state.filter_stack_data)
 st.markdown('<div class="main-title">CineMatch</div>', unsafe_allow_html=True)
 st.markdown('<div class="main-tagline">"Connecting you to the right story."</div>', unsafe_allow_html=True)
 
-# 3. bagian halaman login & buat akun baru
+# 3. Bagian halaman login & buat akun baru
 
 if not st.session_state["logged_in"]:
     _, col_login, _ = st.columns([1, 1.4, 1])
@@ -106,7 +84,6 @@ if not st.session_state["logged_in"]:
                         st.session_state["password"] = password_input
                         st.session_state["logged_in"] = True
                         st.session_state["active_tab"] = "Homepage"
-                        st.session_state["nav_tabs_cinematch"] = "Homepage"
                         st.session_state["_pending_tab"] = None
                         st.rerun()
                     else:
@@ -134,7 +111,7 @@ if not st.session_state["logged_in"]:
                         st.success(f"Akun '{u_clean}' berhasil dibuat! Silakan pindah ke tab Login untuk masuk.")
     st.stop()
 
-# 4. bagian sidebar (filter2) & API TMDB
+# 4. Bagian sidebar (filter) & API TMDB
 
 with st.sidebar:
     st.markdown(f"👤 Masuk sebagai **{st.session_state['username']}**")
@@ -191,7 +168,7 @@ with st.sidebar:
         key="f_sort",
     )
 
-    # Pengambilan data TMDB -> Algoritma Linear Searching -> Algoritma Selection Sort-
+    # Pengambilan data TMDB -> Algoritma Linear Searching -> Algoritma Selection Sort
     katalog_mentah = ambil_katalog_tmdb(title_input, genre_input, TMDB_KEY)
     katalog_terfilter = filter_katalog_searching(
         katalog_mentah,
@@ -240,26 +217,21 @@ with st.sidebar:
         st.rerun()
 
 
-<<<<<<< HEAD
-tab_homepage, tab_watchlist, tab_reviews = st.tabs([
-    "Homepage",
-    f"Watchlist ({len(st.session_state.watchlist)})",
-    "Reviews",
-])
-=======
-# 5. bagian navigasi tab & render halaman
->>>>>>> 8ea5589caf30716dd6e27b8c80c4473e2d92e368
+# 5. Bagian navigasi tab & render halaman
 
 if st.session_state.get("_pending_tab"):
     st.session_state["active_tab"] = st.session_state["_pending_tab"]
-    st.session_state["nav_tabs_cinematch"] = st.session_state["_pending_tab"]
     st.session_state["_pending_tab"] = None
 
 daftar_tab = ["Homepage", "Watchlist", "Reviews", "Profile"]
+tab_aktif_sekarang = st.session_state.get("active_tab", "Homepage")
+if tab_aktif_sekarang not in daftar_tab:
+    tab_aktif_sekarang = "Homepage"
+
 tab_terpilih = st.segmented_control(
     "Navigasi",
     options=daftar_tab,
-    key="nav_tabs_cinematch",
+    default=tab_aktif_sekarang,
     label_visibility="collapsed",
 )
 
@@ -273,13 +245,7 @@ if st.session_state["active_tab"] == "Homepage":
     render_tab_homepage(katalog_final)
 elif st.session_state["active_tab"] == "Watchlist":
     render_tab_watchlist()
-<<<<<<< HEAD
-
-with tab_reviews:
-    render_tab_review(katalog_final)
-=======
 elif st.session_state["active_tab"] == "Reviews":
     render_tab_review(katalog_final)
 elif st.session_state["active_tab"] == "Profile":
     render_tab_profile()
->>>>>>> 8ea5589caf30716dd6e27b8c80c4473e2d92e368
