@@ -1,1 +1,1 @@
-# Package services (TMDB API & Gemini AI)
+# Package services (api)

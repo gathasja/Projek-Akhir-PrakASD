@@ -168,7 +168,7 @@ def render_tab_watchlist():
         pdf_bytes = ekspor_ke_pdf(wl, watched)
         nama_file_pdf = f"CineMatch_Report_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
         st.download_button(
-            label="📄 Download Laporan PDF",
+            label="📄  Download Laporan PDF",
             data=pdf_bytes,
             file_name=nama_file_pdf,
             mime="application/pdf",
