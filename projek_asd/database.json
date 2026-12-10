@@ -11,6 +11,12 @@
             "username": "admin",
             "password_hash": "5c38f1f97c7751fc58d05d7c953c90702123e5df5c9bd960cfe32aae56e95551",
             "salt": "1ada73b980b151d52847960fb0b5db6e"
+        },
+        {
+            "id": "c8ab9c4d-9233-44ea-b4a1-3e2115f3f534",
+            "username": "gatha",
+            "password_hash": "0462740422ca57e4fe2035b6db7ac1998ea486f16a93b6884680ee653572446f",
+            "salt": "b763683186f988c729ce545dc75c26ad"
         }
     ],
     "reviews": [
@@ -58,6 +64,58 @@
                 "backdrop_url": "https://image.tmdb.org/t/p/w1280/uCA9Uz9Iq7PxCc21S5cRrjyEn2x.jpg",
                 "bulan_tonton": "Dec 2026",
                 "tanggal_tonton": "2026-12-01"
+            }
+        },
+        {
+            "user_id": "c8ab9c4d-9233-44ea-b4a1-3e2115f3f534",
+            "film": {
+                "id": 198277,
+                "judul": "Begin Again",
+                "original_title": "Begin Again",
+                "tahun": 2014,
+                "rating": 7.2,
+                "rating_persen": 72,
+                "durasi": 104,
+                "durasi_str": "1h 44m",
+                "genre": "Comedy/Music/Romance/Drama",
+                "genre_list": [
+                    "Comedy",
+                    "Music",
+                    "Romance",
+                    "Drama"
+                ],
+                "sutradara": "John Carney",
+                "produser": "Tobin Armbrust, Anthony Bregman",
+                "sinopsis": "Gretta, a budding songwriter, finds herself alone after her boyfriend Dave ditches her. Her life gains purpose when Dan, a record label executive, notices her talent.",
+                "poster_url": "https://image.tmdb.org/t/p/w500/qx4HXHXt528hS4rwePZbZo20xqZ.jpg",
+                "backdrop_url": "https://image.tmdb.org/t/p/w1280/xrSRmL6pXnRfu9vKwayILkNgLP.jpg",
+                "bulan_tonton": "Dec 2026"
+            }
+        },
+        {
+            "user_id": "c8ab9c4d-9233-44ea-b4a1-3e2115f3f534",
+            "film": {
+                "id": 9762,
+                "judul": "Step Up",
+                "original_title": "Step Up",
+                "tahun": 2006,
+                "rating": 6.9,
+                "rating_persen": 69,
+                "durasi": 104,
+                "durasi_str": "1h 44m",
+                "genre": "Music/Drama/Romance/Crime",
+                "genre_list": [
+                    "Music",
+                    "Drama",
+                    "Romance",
+                    "Crime"
+                ],
+                "sutradara": "Anne Fletcher",
+                "produser": "Erik Feig, Jennifer Gibgot",
+                "sinopsis": "Delinquent Tyler Gage receives the opportunity of a lifetime after vandalizing a performing arts school, gaining him the chance to earn a scholarship and dance with up-and-coming dancer Nora.",
+                "poster_url": "https://image.tmdb.org/t/p/w500/fmw52kXk2kN8AQil7tgOD41gt4Q.jpg",
+                "backdrop_url": "https://image.tmdb.org/t/p/w1280/k3AGi4UD8Ql2dKosXh6FrBSKm0s.jpg",
+                "bulan_tonton": "Dec 2026"
             }
         }
     ],
