@@ -11,6 +11,12 @@
             "username": "admin",
             "password_hash": "5c38f1f97c7751fc58d05d7c953c90702123e5df5c9bd960cfe32aae56e95551",
             "salt": "1ada73b980b151d52847960fb0b5db6e"
+        },
+        {
+            "id": "c8ab9c4d-9233-44ea-b4a1-3e2115f3f534",
+            "username": "gatha",
+            "password_hash": "0462740422ca57e4fe2035b6db7ac1998ea486f16a93b6884680ee653572446f",
+            "salt": "b763683186f988c729ce545dc75c26ad"
         }
     ],
     "reviews": [
@@ -60,7 +66,9 @@
                 "bulan_tonton": "Dec 2026",
                 "tanggal_tonton": "2026-12-01"
             }
-        },
+        }
+    ],
+    "watched_films": [
         {
             "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
             "film": {

@@ -68,7 +68,8 @@ st.session_state.setdefault("f_sort", "Rating (Descending)")
 
 history_stack = FilterHistoryStack(st.session_state.filter_stack_data)
 
-
+st.markdown('<div class="main-title">CineMatch</div>', unsafe_allow_html=True)
+st.markdown('<div class="main-tagline">"Connecting you to the right story."</div>', unsafe_allow_html=True)
 
 # 3. bagian halaman login & buat akun baru
 
