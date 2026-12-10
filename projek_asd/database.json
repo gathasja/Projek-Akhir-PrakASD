@@ -35,7 +35,8 @@
             "created_at": "2026-12-09T23:42:07"
         }
     ],
-    "watchlist": [
+    "watchlist": [],
+    "watched_films": [
         {
             "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
             "film": {
@@ -59,9 +60,7 @@
                 "bulan_tonton": "Dec 2026",
                 "tanggal_tonton": "2026-12-01"
             }
-        }
-    ],
-    "watched_films": [
+        },
         {
             "user_id": "9041a6b6-25ac-46f4-a591-dda64d018cf0",
             "film": {
